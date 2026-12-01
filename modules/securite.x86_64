@@ -5,7 +5,6 @@ masscan
 whois
 tcpdump
 gobuster
-ffuf
 nikto
 sqlmap
 hydra
@@ -15,7 +14,7 @@ metasploit
 aircrack-ng
 proxychains-ng
 tor
-nuclei
 lynis
 radare2
 binwalk
+# Hors dépôts (AUR, installables ensuite avec paru) : ffuf, nuclei, burpsuite, zaproxy
