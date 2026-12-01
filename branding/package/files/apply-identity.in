@@ -1,0 +1,10 @@
+#!/bin/sh
+# Réapplique l'identité @DISTRO_NAME@ quand un paquet Arch la réécrit
+# (filesystem → /usr/lib/os-release, lsb-release, /etc/issue).
+src=/usr/share/@DISTRO_ID@
+[ -r "$src/os-release" ] || exit 0
+cp -f "$src/os-release" /usr/lib/os-release
+[ -L /etc/os-release ] || ln -sf ../usr/lib/os-release /etc/os-release
+[ -e /etc/lsb-release ] && cp -f "$src/lsb-release" /etc/lsb-release
+cp -f "$src/issue" /etc/issue
+exit 0

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Fenêtre d'accueil de la session live : essayer ou installer.
+command -v zenity >/dev/null 2>&1 || exit 0
+[[ -f "${HOME}/.config/etichack-welcome-done" ]] && exit 0
+sleep 3
+if zenity --question \
+    --title="Bienvenue dans @DISTRO_NAME@" \
+    --icon="@DISTRO_ID@" \
+    --width=460 \
+    --text="<b>@DISTRO_NAME@ @DISTRO_VERSION@</b>\n@DISTRO_TAGLINE@\n\nVous utilisez la version live : rien n'est écrit sur le disque.\nVous pourrez lancer l'installation plus tard depuis le dash." \
+    --ok-label="Installer maintenant" \
+    --cancel-label="Essayer d'abord"; then
+    /usr/local/bin/etichack-installer &
+fi
+mkdir -p "${HOME}/.config" && touch "${HOME}/.config/etichack-welcome-done"

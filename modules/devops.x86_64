@@ -1,0 +1,17 @@
+# Module « devops » : conteneurs, Kubernetes, IaC, automatisation
+docker
+docker-compose
+docker-buildx
+podman
+buildah
+kubectl
+helm
+k9s
+minikube
+kind
+opentofu
+ansible
+github-cli
+jq
+go-yq
+python-pip

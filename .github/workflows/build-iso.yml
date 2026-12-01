@@ -1,0 +1,60 @@
+# Construction de l'ISO : manuelle (onglet Actions → « Construire l'ISO » → Run workflow)
+# ou automatique sur un tag v*. L'ISO est publiée comme artefact (conservé 14 jours).
+name: Construire l'ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      variante:
+        description: "Fichier de variante (vide = etichack.conf seul), ex. variantes/formation.conf"
+        required: false
+        default: ""
+      compression:
+        description: "Compression squashfs"
+        type: choice
+        options: [xz, zstd]
+        default: xz
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iso:
+    name: ISO
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    container:
+      image: archlinux:base-devel
+      options: --privileged
+      volumes:
+        - /usr/share/dotnet:/host-dotnet
+        - /opt/hostedtoolcache:/host-toolcache
+    steps:
+      - name: Libérer de l'espace disque sur le runner
+        run: rm -rf /host-dotnet/* /host-toolcache/* || true; df -h /
+
+      - uses: actions/checkout@v4
+
+      - name: Préparer l'hôte (archiso, clé CachyOS)
+        run: ./scripts/setup-host.sh
+
+      - name: Construire l'ISO
+        env:
+          ETICHACK_COMPRESSION: ${{ inputs.compression || 'xz' }}
+          ETICHACK_WORK_DIR: /tmp/etichack-work
+        run: |
+          args=()
+          if [ -n "${{ inputs.variante }}" ]; then args+=(-c "${{ inputs.variante }}"); fi
+          ./build.sh "${args[@]}"
+          ls -lh out/
+
+      - name: Publier l'ISO (artefact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: etichack-os-iso-${{ github.run_number }}
+          path: out/*
+          compression-level: 0
+          retention-days: 14

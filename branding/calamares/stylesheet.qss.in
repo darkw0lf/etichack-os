@@ -1,0 +1,6 @@
+/* Calamares — @DISTRO_NAME@ */
+QWidget { font: 13px; }
+QDialogButtonBox { dialogbuttonbox-buttons-have-icons: 0; }
+#sidebarApp { background-color: @COLOR_SURFACE@; }
+QPushButton:default { background-color: @COLOR_ACCENT@; color: @COLOR_BACKGROUND@; font-weight: bold; }
+QProgressBar::chunk { background-color: @COLOR_ACCENT@; }

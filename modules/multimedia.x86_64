@@ -1,0 +1,10 @@
+# Module « multimedia » : lecture, image, son
+vlc
+gimp
+inkscape
+audacity
+ffmpeg
+gst-plugins-good
+gst-plugins-bad
+gst-plugins-ugly
+gst-libav

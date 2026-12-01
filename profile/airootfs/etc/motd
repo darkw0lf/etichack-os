@@ -1,0 +1,7 @@
+[1m@DISTRO_NAME@ @DISTRO_VERSION@[0m — système live
+@DISTRO_TAGLINE@
+
+  Installer          : etichack-installer (ou l'icône « Installer » du dash)
+  Site               : @DISTRO_HOME_URL@
+  Base               : CachyOS (https://cachyos.org) / Arch Linux
+

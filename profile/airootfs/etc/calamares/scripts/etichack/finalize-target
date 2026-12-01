@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# =============================================================================
+#  finalize-target <utilisateur> — exécuté par Calamares DANS le chroot,
+#  après l'installation du chargeur d'amorçage.
+# =============================================================================
+set -uo pipefail
+exec 2>&1
+
+user="${1:-}"
+CONF=/etc/calamares/scripts/etichack/install.conf
+# shellcheck source=/dev/null
+[[ -r "${CONF}" ]] && source "${CONF}"
+: "${CPU_REPOS:=auto}" "${DEFAULT_SHELL:=bash}"
+
+log() { echo "[etichack] $*"; }
+
+# --- Trousseau pacman (il était en tmpfs sur le live) -------------------------
+log "Initialisation du trousseau pacman"
+pacman-key --init >/dev/null 2>&1
+pacman-key --populate archlinux cachyos >/dev/null 2>&1 || pacman-key --populate >/dev/null 2>&1
+
+# --- Dépôts optimisés CachyOS -------------------------------------------------
+if [[ "${CPU_REPOS}" == "auto" && -x /etc/calamares/scripts/detect-architecture ]]; then
+    log "Détection du niveau de processeur (dépôts optimisés CachyOS)"
+    /etc/calamares/scripts/detect-architecture /etc/pacman.conf
+fi
+
+# --- Shell par défaut ---------------------------------------------------------
+if [[ -n "${user}" && "${DEFAULT_SHELL}" != "bash" && -x "/usr/bin/${DEFAULT_SHELL}" ]]; then
+    chsh -s "/usr/bin/${DEFAULT_SHELL}" "${user}" >/dev/null && log "Shell de ${user} : ${DEFAULT_SHELL}"
+fi
+
+# --- Groupes optionnels (docker, libvirt, wireshark) --------------------------
+if [[ -n "${user}" ]]; then
+    for g in docker libvirt wireshark kvm; do
+        getent group "${g}" >/dev/null && usermod -aG "${g}" "${user}"
+    done
+fi
+
+# --- Retrait de l'installeur du système installé ------------------------------
+pacman -Qq cachyos-calamares >/dev/null 2>&1 && pacman -Rns --noconfirm cachyos-calamares >/dev/null 2>&1
+rm -rf /etc/calamares
+
+log "Installation d'${DISTRO_NAME:-la distribution} terminée"
+exit 0

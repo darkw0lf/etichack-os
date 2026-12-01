@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>@DISTRO_NAME@</name>
+    <filename>/usr/share/backgrounds/@DISTRO_ID@/wallpaper.png</filename>
+    <filename-dark>/usr/share/backgrounds/@DISTRO_ID@/wallpaper.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>@COLOR_BACKGROUND@</pcolor>
+    <scolor>@COLOR_BACKGROUND@</scolor>
+  </wallpaper>
+</wallpapers>

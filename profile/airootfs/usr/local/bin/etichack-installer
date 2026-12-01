@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Lance l'installeur Calamares d'@DISTRO_NAME@.
+# Mode hors-ligne : le système live (squashfs) est copié tel quel sur le disque,
+# donc tout ce qui est personnalisé dans l'ISO se retrouve sur le système installé.
+set -u
+
+log="${HOME}/etichack-install.log"
+
+timedatectl set-ntp true >/dev/null 2>&1 || true
+
+{
+    echo "########## @DISTRO_NAME@ @DISTRO_VERSION@ — installation"
+    echo "########## Début (UTC) : $(date -u '+%F %T')"
+    if [[ -d /sys/firmware/efi ]]; then echo "########## Firmware : UEFI"; else echo "########## Firmware : BIOS"; fi
+    inxi -F 2>/dev/null || true
+} > "${log}"
+
+# Calamares tourne en root : on l'autorise à afficher sur la session de l'utilisateur.
+command -v xhost >/dev/null 2>&1 && xhost +si:localuser:root >/dev/null 2>&1
+
+launcher=(calamares -D6)
+if command -v dbus-launch >/dev/null 2>&1; then
+    launcher=(dbus-launch "${launcher[@]}")
+fi
+
+exec pkexec env \
+    DISPLAY="${DISPLAY:-}" \
+    WAYLAND_DISPLAY="${WAYLAND_DISPLAY:-}" \
+    XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-}" \
+    XDG_CURRENT_DESKTOP="${XDG_CURRENT_DESKTOP:-}" \
+    XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-}" \
+    XAUTHORITY="${XAUTHORITY:-}" \
+    HOME="${HOME}" \
+    QT_QPA_PLATFORM="wayland;xcb" \
+    "${launcher[@]}" >> "${log}" 2>&1

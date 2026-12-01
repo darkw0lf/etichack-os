@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# =============================================================================
+#  prepare-target — exécuté par Calamares DANS le chroot du système installé,
+#  juste après la copie du live (unpackfs) et avant les initramfs / comptes.
+#  Rôle : transformer la copie du live en système propre et sécurisé.
+# =============================================================================
+set -uo pipefail
+exec 2>&1   # Calamares ne capture que stdout
+
+CONF=/etc/calamares/scripts/etichack/install.conf
+# shellcheck source=/dev/null
+[[ -r "${CONF}" ]] && source "${CONF}"
+
+log() { echo "[etichack] $*"; }
+
+# --- 1. Noyaux : mkarchiso vide /boot, on recopie chaque noyau installé -------
+log "Copie des noyaux dans /boot"
+for moddir in /usr/lib/modules/*/; do
+    [[ -f "${moddir}pkgbase" && -f "${moddir}vmlinuz" ]] || continue
+    pkgbase="$(<"${moddir}pkgbase")"
+    install -Dm644 "${moddir}vmlinuz" "/boot/vmlinuz-${pkgbase}"
+    # Preset mkinitcpio standard (default + fallback) à la place du preset archiso
+    if [[ -r /usr/share/mkinitcpio/hook.preset ]]; then
+        sed "s|%PKGBASE%|${pkgbase}|g" /usr/share/mkinitcpio/hook.preset \
+            > "/etc/mkinitcpio.d/${pkgbase}.preset"
+    fi
+    log "  noyau ${pkgbase}"
+done
+
+# --- 2. Configuration mkinitcpio du live -------------------------------------
+rm -f /etc/mkinitcpio.conf.d/archiso.conf
+
+# --- 3. Fichiers propres au live (sécurité : sudo/polkit sans mot de passe, ssh root…)
+log "Suppression de la configuration live"
+live_files=(
+    /etc/sudoers.d/g_wheel
+    /etc/polkit-1/rules.d/49-nopasswd_global.rules
+    /etc/ssh/sshd_config.d/10-archiso.conf
+    /etc/systemd/system/getty@tty1.service.d
+    /etc/systemd/system/etc-pacman.d-gnupg.mount
+    /etc/systemd/system/pacman-init.service
+    /etc/systemd/system/multi-user.target.wants/pacman-init.service
+    /etc/systemd/system/livecd-alsa-unmuter.service
+    /etc/systemd/system/sound.target.wants/livecd-alsa-unmuter.service
+    /etc/systemd/system/livecd-talk.service
+    /etc/systemd/system/multi-user.target.wants/livecd-talk.service
+    /etc/systemd/system/systemd-time-wait-sync.service.d
+    /etc/systemd/system/sysinit.target.wants/systemd-time-wait-sync.service
+    /etc/systemd/system-generators/systemd-gpt-auto-generator
+    /etc/systemd/journald.conf.d/volatile-storage.conf
+    /etc/systemd/logind.conf.d/do-not-suspend.conf
+    /etc/xdg/autostart/etichack-live-welcome.desktop
+    /usr/share/glib-2.0/schemas/95_etichack-live.gschema.override
+    /usr/local/share/applications/etichack-installer.desktop
+    /usr/local/bin/etichack-installer
+    /usr/local/bin/etichack-live-welcome
+    /usr/local/share/livecd-sound
+    /root/.automated_script.sh
+    /root/.zlogin
+    /etc/motd
+    /etc/systemd/system/cachyos-rate-mirrors.timer
+    /etc/systemd/system/archlinux-keyring-wkd-sync.timer
+)
+for f in "${live_files[@]}"; do rm -rf -- "${f}"; done
+
+# GDM : configuration standard (Calamares ajoute l'autologin si demandé)
+cat > /etc/gdm/custom.conf <<'GDM'
+# GDM configuration storage
+[daemon]
+WaylandEnable=true
+
+[security]
+
+[xdmcp]
+
+[chooser]
+
+[debug]
+GDM
+
+# root : compte verrouillé tant que l'installeur ne lui donne pas de mot de passe
+passwd -l root >/dev/null 2>&1 || true
+
+# --- 4. Paquets du live -------------------------------------------------------
+if [[ -r /etc/calamares/scripts/etichack/live-packages.list ]]; then
+    mapfile -t live_pkgs < <(grep -Ev '^\s*(#|$)' /etc/calamares/scripts/etichack/live-packages.list)
+    installed=()
+    for p in "${live_pkgs[@]}"; do pacman -Qq "${p}" >/dev/null 2>&1 && installed+=("${p}"); done
+    if ((${#installed[@]})); then
+        log "Désinstallation des outils du live : ${installed[*]}"
+        # Un par un : un paquet requis ailleurs ne doit pas bloquer les autres
+        for p in "${installed[@]}"; do pacman -Rns --noconfirm "${p}" >/dev/null 2>&1 || log "  conservé : ${p}"; done
+    fi
+fi
+
+# --- 5. NVIDIA : retiré s'il n'y a pas de carte NVIDIA ------------------------
+if ! lspci 2>/dev/null | grep -qiE '(vga|3d|display).*nvidia'; then
+    mapfile -t nv < <(pacman -Qq 2>/dev/null | grep -E -- '-nvidia-open$|^nvidia-utils$|^lib32-nvidia-utils$|^egl-wayland$' || true)
+    if ((${#nv[@]})); then
+        log "Pas de carte NVIDIA : retrait de ${nv[*]}"
+        pacman -Rns --noconfirm "${nv[@]}" >/dev/null 2>&1 || true
+    fi
+fi
+
+# --- 6. Outils invités de virtualisation sur machine physique ----------------
+[[ -x /usr/local/bin/etichack-remove-vm-tools ]] && /usr/local/bin/etichack-remove-vm-tools
+rm -f /usr/local/bin/etichack-remove-vm-tools
+
+# --- 7. Schémas GNOME (le réglage live a été retiré) --------------------------
+glib-compile-schemas /usr/share/glib-2.0/schemas >/dev/null 2>&1 || true
+
+log "Préparation terminée"
+exit 0

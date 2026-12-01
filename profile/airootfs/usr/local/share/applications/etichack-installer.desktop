@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Installer @DISTRO_NAME@
+Name[en]=Install @DISTRO_NAME@
+Comment=Installer @DISTRO_NAME@ sur le disque
+Comment[en]=Install @DISTRO_NAME@ to disk
+Exec=/usr/local/bin/etichack-installer
+Icon=@DISTRO_ID@
+Terminal=false
+StartupNotify=true
+Categories=System;
+Keywords=installer;installation;calamares;

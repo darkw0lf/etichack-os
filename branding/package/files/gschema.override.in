@@ -1,0 +1,35 @@
+# Réglages GNOME par défaut de @DISTRO_NAME@ (les utilisateurs peuvent les modifier).
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/@DISTRO_ID@/wallpaper.png'
+picture-uri-dark='file:///usr/share/backgrounds/@DISTRO_ID@/wallpaper.png'
+picture-options='zoom'
+primary-color='@COLOR_BACKGROUND@'
+
+[org.gnome.desktop.screensaver]
+picture-uri='file:///usr/share/backgrounds/@DISTRO_ID@/wallpaper.png'
+picture-options='zoom'
+primary-color='@COLOR_BACKGROUND@'
+
+[org.gnome.desktop.interface]
+color-scheme='@GNOME_COLOR_SCHEME@'
+accent-color='@GNOME_ACCENT@'
+gtk-theme='@GTK_THEME@'
+monospace-font-name='JetBrainsMono Nerd Font 11'
+clock-show-weekday=true
+show-battery-percentage=true
+
+[org.gnome.desktop.wm.preferences]
+button-layout='@GNOME_BUTTON_LAYOUT@'
+
+[org.gnome.desktop.peripherals.touchpad]
+tap-to-click=true
+
+[org.gnome.shell]
+favorite-apps=[@GNOME_FAVORITES_GVARIANT@]
+enabled-extensions=[@GNOME_EXTENSIONS_GVARIANT@]
+
+[org.gnome.login-screen]
+logo='/usr/share/pixmaps/@DISTRO_ID@-gdm.png'
+
+[org.gnome.mutter]
+dynamic-workspaces=true

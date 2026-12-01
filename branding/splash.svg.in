@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="@COLOR_ACCENT@" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="@COLOR_ACCENT@" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="@COLOR_BACKGROUND@"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+  <text x="960" y="170" text-anchor="middle" font-family="DejaVu Sans Mono, monospace"
+        font-size="64" font-weight="700" fill="@COLOR_ACCENT@">@DISTRO_NAME@</text>
+  <text x="960" y="1030" text-anchor="middle" font-family="DejaVu Sans, sans-serif"
+        font-size="26" fill="@COLOR_TEXT@" fill-opacity="0.55">@DISTRO_HOME_URL@  ·  base CachyOS / Arch Linux</text>
+</svg>

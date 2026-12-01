@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Bienvenue dans @DISTRO_NAME@
+Exec=/usr/local/bin/etichack-live-welcome
+OnlyShowIn=GNOME;
+NoDisplay=true
+X-GNOME-Autostart-Phase=Applications

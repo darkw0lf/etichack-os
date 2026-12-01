@@ -1,0 +1,21 @@
+# Module « securite » : audit, reconnaissance, analyse réseau (usage légal et autorisé)
+wireshark-qt
+nmap
+masscan
+whois
+tcpdump
+gobuster
+ffuf
+nikto
+sqlmap
+hydra
+john
+hashcat
+metasploit
+aircrack-ng
+proxychains-ng
+tor
+nuclei
+lynis
+radare2
+binwalk

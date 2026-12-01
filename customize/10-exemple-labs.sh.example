@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Exemple : préparer un dossier de TP commun et activer SSH sur le système installé.
+# Renomme ce fichier en 10-labs.sh pour l'activer.
+set -euo pipefail
+
+install -d -m 0755 /opt/labs
+git clone --depth 1 https://github.com/darkw0lf/docker /opt/labs/docker
+chmod -R a+rX /opt/labs
+
+# Service activé au démarrage du système installé (et du live)
+systemctl enable sshd.service

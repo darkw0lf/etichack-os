@@ -1,0 +1,70 @@
+/* Diaporama affiché pendant l'installation — @DISTRO_NAME@ */
+import QtQuick 2.15
+import calamares.slideshow 1.0
+
+Presentation {
+    id: presentation
+
+    Timer {
+        interval: 12000
+        running: presentation.activatedInCalamares
+        repeat: true
+        onTriggered: presentation.goToNextSlide()
+    }
+
+    component EtiSlide: Slide {
+        property string title
+        property string body
+        anchors.fill: parent
+        Rectangle {
+            anchors.fill: parent
+            color: "@COLOR_BACKGROUND@"
+            Image {
+                id: logo
+                source: "logo.png"
+                width: 120; height: 120
+                fillMode: Image.PreserveAspectFit
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: parent.top; anchors.topMargin: 40
+            }
+            Text {
+                id: titleText
+                text: title
+                color: "@COLOR_ACCENT@"
+                font.pixelSize: 30; font.bold: true
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: logo.bottom; anchors.topMargin: 24
+            }
+            Text {
+                text: body
+                color: "@COLOR_TEXT@"
+                font.pixelSize: 17
+                wrapMode: Text.WordWrap
+                horizontalAlignment: Text.AlignHCenter
+                width: parent.width * 0.75
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: titleText.bottom; anchors.topMargin: 18
+            }
+        }
+    }
+
+    EtiSlide {
+        title: "Bienvenue dans @DISTRO_NAME@"
+        body: "@DISTRO_TAGLINE@.\nL'installation copie le système live sur votre disque : tout ce que vous avez vu en live sera là au redémarrage."
+    }
+    EtiSlide {
+        title: "La performance de CachyOS"
+        body: "Noyau CachyOS optimisé, ordonnanceur BORE et paquets compilés pour votre processeur (x86-64-v3, v4, Zen 4) quand il le permet."
+    }
+    EtiSlide {
+        title: "Un bureau GNOME prêt à l'emploi"
+        body: "Thème sombre, applications épinglées et extensions configurées. Mises à jour : sudo pacman -Syu (ou paru pour l'AUR)."
+    }
+    EtiSlide {
+        title: "Besoin d'aide ?"
+        body: "@DISTRO_SUPPORT_URL@\nSignaler un problème : @DISTRO_BUG_URL@"
+    }
+
+    function onActivate() { presentation.currentSlide = 0; }
+    function onLeave() { }
+}

@@ -1,0 +1,32 @@
+# Charte Calamares générée par build.sh depuis etichack.conf
+---
+componentName:  @DISTRO_ID@
+welcomeStyleCalamares:   false
+welcomeExpandingLogo:   true
+windowExpanding:    normal
+windowSize: 1100px,580px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+strings:
+    productName:         "@DISTRO_NAME@"
+    shortProductName:    "@DISTRO_NAME@"
+    version:             "@DISTRO_VERSION@"
+    shortVersion:        "@DISTRO_VERSION@"
+    versionedName:       "@DISTRO_NAME@ @DISTRO_VERSION@"
+    shortVersionedName:  "@DISTRO_NAME@ @DISTRO_VERSION@"
+    bootloaderEntryName: "@DISTRO_NAME@"
+    productUrl:          "@DISTRO_HOME_URL@"
+    supportUrl:          "@DISTRO_SUPPORT_URL@"
+    knownIssuesUrl:      "@DISTRO_BUG_URL@"
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "welcome.png"
+style:
+   SidebarBackground:        "@COLOR_SURFACE@"
+   SidebarText:              "@COLOR_TEXT@"
+   SidebarTextCurrent:       "@COLOR_BACKGROUND@"
+   SidebarBackgroundCurrent: "@COLOR_ACCENT@"
+slideshow:               "show.qml"
+slideshowAPI: 2

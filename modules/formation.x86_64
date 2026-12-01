@@ -1,0 +1,12 @@
+# Module « formation » : virtualisation de labs, prise en main à distance, captation
+qemu-desktop
+libvirt
+virt-manager
+virt-viewer
+dnsmasq
+edk2-ovmf
+swtpm
+vagrant
+remmina
+freerdp
+obs-studio

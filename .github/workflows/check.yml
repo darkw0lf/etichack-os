@@ -1,0 +1,39 @@
+# Vérifications rapides à chaque push : syntaxe des scripts + profil complet
+# (rendu des modèles, paquet de charte, existence de TOUS les paquets dans Arch/CachyOS).
+name: Vérification
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ShellCheck
+        run: |
+          shellcheck -x -S warning build.sh lib/*.sh scripts/*.sh \
+            profile/airootfs/etc/calamares/scripts/etichack/* \
+            profile/airootfs/usr/local/bin/etichack-*
+
+  profile:
+    name: Profil et paquets
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:base-devel
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - name: Préparer l'hôte (archiso, clé CachyOS)
+        run: ./scripts/setup-host.sh
+      - name: Profil par défaut
+        run: ./build.sh -p
+      - name: Variantes
+        run: |
+          for v in variantes/*.conf; do
+            echo "::group::$v"
+            ETICHACK_WORK_DIR="/tmp/work-$(basename "$v" .conf)" ./build.sh -p -c "$v"
+            echo "::endgroup::"
+          done

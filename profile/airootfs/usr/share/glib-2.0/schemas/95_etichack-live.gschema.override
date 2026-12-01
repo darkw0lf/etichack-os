@@ -1,0 +1,17 @@
+# Réglages du SEUL système live — supprimé du système installé.
+[org.gnome.shell]
+favorite-apps=['etichack-installer.desktop', @GNOME_FAVORITES_GVARIANT@]
+welcome-dialog-last-shown-version='999'
+
+[org.gnome.desktop.input-sources]
+sources=[('xkb', '@XKB_SOURCE@')]
+
+[org.gnome.desktop.screensaver]
+lock-enabled=false
+
+[org.gnome.desktop.session]
+idle-delay=uint32 0
+
+[org.gnome.settings-daemon.plugins.power]
+sleep-inactive-ac-type='nothing'
+sleep-inactive-battery-type='nothing'
