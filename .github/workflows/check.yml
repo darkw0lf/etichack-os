@@ -37,3 +37,8 @@ jobs:
             ETICHACK_WORK_DIR="/tmp/work-$(basename "$v" .conf)" ./build.sh -p -c "$v"
             echo "::endgroup::"
           done
+      - name: Tous les modules
+        run: |
+          mods=$(ls modules | sed 's/\.x86_64$//' | tr '\n' ' ')
+          echo "MODULES=($mods)" > /tmp/tous-modules.conf
+          ETICHACK_WORK_DIR=/tmp/work-all ./build.sh -p -c /tmp/tous-modules.conf

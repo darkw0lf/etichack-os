@@ -6,7 +6,7 @@ virt-viewer
 dnsmasq
 edk2-ovmf
 swtpm
-vagrant
 remmina
 freerdp
 obs-studio
+# vagrant n'est plus dans les dépôts Arch (AUR : paru -S vagrant)
