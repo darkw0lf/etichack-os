@@ -140,6 +140,13 @@ unzip
 zip
 p7zip
 
+# --- Outils toujours installés (quels que soient les MODULES choisis)
+btop
+docker
+docker-compose
+docker-buildx
+wireshark-qt
+
 # --- Machines virtuelles (retirés à l'installation sur machine physique)
 qemu-guest-agent
 spice-vdagent
